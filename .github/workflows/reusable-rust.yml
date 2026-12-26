@@ -1,0 +1,75 @@
+name: Reusable Rust CI
+
+on:
+  workflow_call:
+    inputs:
+      submodules:
+        description: "Checkout submodules ('false', 'true', or 'recursive')"
+        type: string
+        default: "false"
+      clippy-args:
+        description: "Arguments passed to primary cargo clippy invocation"
+        type: string
+        default: "--all-targets"
+      extra-clippy-args:
+        description: "Optional secondary cargo clippy invocation arguments (e.g. '--features python --lib')"
+        type: string
+        default: ""
+      test-packages:
+        description: "Optional space-separated additional package names for cargo test -p <pkg>"
+        type: string
+        default: ""
+      run-doc-tests:
+        description: "Run cargo test --doc"
+        type: boolean
+        default: false
+      check-docs:
+        description: "Build docs with RUSTDOCFLAGS='-D warnings'"
+        type: boolean
+        default: false
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, test)
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: ${{ inputs.submodules }}
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cargo cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy lints
+        run: cargo clippy ${{ inputs.clippy-args }} -- -D warnings
+
+      - name: Extra Clippy lints
+        if: inputs.extra-clippy-args != ''
+        run: cargo clippy ${{ inputs.extra-clippy-args }} -- -D warnings
+
+      - name: Unit tests
+        run: |
+          cargo test --all-targets
+          for pkg in ${{ inputs.test-packages }}; do
+            cargo test -p "$pkg"
+          done
+
+      - name: Doc tests
+        if: inputs.run-doc-tests
+        run: cargo test --doc
+
+      - name: Build documentation
+        if: inputs.check-docs
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --no-deps

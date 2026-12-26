@@ -1,0 +1,37 @@
+name: Reusable Commitlint CI
+
+on:
+  workflow_call:
+
+jobs:
+  commitlint:
+    name: Conventional Commits
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Checkout pokax org standards
+        uses: actions/checkout@v7
+        with:
+          repository: pokax/.github
+          path: .pokax-org-standards
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install org commitlint toolchain
+        run: npm --prefix .pokax-org-standards ci
+
+      - name: Validate PR commit messages
+        run: |
+          .pokax-org-standards/node_modules/.bin/commitlint \
+            --config .pokax-org-standards/configs/commitlint.config.mjs \
+            --from "${{ github.event.pull_request.base.sha }}" \
+            --to "${{ github.event.pull_request.head.sha }}" \
+            --verbose

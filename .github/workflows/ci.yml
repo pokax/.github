@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate Org Standards & Workflows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Validate shell scripts
+        run: |
+          bash -n scripts/sync-standards.sh
+          test -x scripts/sync-standards.sh
+          test -x configs/husky/commit-msg
+
+      - name: Verify self-dogfooded org configs
+        run: bash scripts/sync-standards.sh --check .
+
+      - name: Validate YAML and JSON files
+        run: |
+          python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet pyyaml
+          python3 - <<'PY'
+          import json, pathlib, sys
+          import yaml
+
+          root = pathlib.Path(".")
+          for p in sorted(list(root.rglob("*.yml")) + list(root.rglob("*.yaml"))):
+              if "node_modules" in p.parts:
+                  continue
+              with p.open("r", encoding="utf-8") as fh:
+                  yaml.safe_load(fh)
+              print(f"[YAML OK] {p}")
+
+          for p in sorted(root.rglob("*.json")):
+              if "node_modules" in p.parts:
+                  continue
+              with p.open("r", encoding="utf-8") as fh:
+                  json.load(fh)
+              print(f"[JSON OK] {p}")
+          PY
+
+  commitlint:
+    name: Conventional Commits
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - run: npm ci
+      - run: npx commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose

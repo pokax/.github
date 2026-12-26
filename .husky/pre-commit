@@ -1,0 +1,2 @@
+bash -n scripts/sync-standards.sh
+bash scripts/sync-standards.sh --check .

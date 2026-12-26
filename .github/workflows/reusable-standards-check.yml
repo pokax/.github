@@ -1,0 +1,21 @@
+name: Reusable Org Standards Drift Check
+
+on:
+  workflow_call:
+
+jobs:
+  standards:
+    name: Org Standards Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Checkout pokax org standards
+        uses: actions/checkout@v7
+        with:
+          repository: pokax/.github
+          path: .pokax-org-standards
+
+      - name: Verify canonical org config parity
+        run: bash .pokax-org-standards/scripts/sync-standards.sh --check .

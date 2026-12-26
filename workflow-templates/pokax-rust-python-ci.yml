@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [$default-branch]
+  pull_request:
+    branches: [$default-branch]
+
+jobs:
+  rust:
+    uses: pokax/.github/.github/workflows/reusable-rust.yml@main
+    with:
+      submodules: recursive
+
+  python-lint:
+    uses: pokax/.github/.github/workflows/reusable-python-lint.yml@main
+
+  standards:
+    uses: pokax/.github/.github/workflows/reusable-standards-check.yml@main
+
+  commitlint:
+    if: github.event_name == 'pull_request'
+    uses: pokax/.github/.github/workflows/reusable-commitlint.yml@main

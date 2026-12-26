@@ -1,0 +1,32 @@
+name: Reusable Python Lint CI
+
+on:
+  workflow_call:
+    inputs:
+      src:
+        description: "Source directory or files to lint"
+        type: string
+        default: "."
+      check-format:
+        description: "Also enforce ruff format --check"
+        type: boolean
+        default: false
+
+jobs:
+  python-lint:
+    name: Python (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Ruff lint
+        uses: astral-sh/ruff-action@v4
+        with:
+          src: ${{ inputs.src }}
+
+      - name: Ruff format check
+        if: inputs.check-format
+        uses: astral-sh/ruff-action@v4
+        with:
+          args: "format --check"
+          src: ${{ inputs.src }}

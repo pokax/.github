@@ -1,0 +1,6 @@
+{
+  "name": "pokax Rust + Python CI",
+  "description": "Standard pokax organization CI for mixed Rust + Python repositories (fmt, clippy, tests, ruff, standards drift check, PR commitlint).",
+  "iconName": "python",
+  "categories": ["Rust", "Python"]
+}

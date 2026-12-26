@@ -1,0 +1,20 @@
+name: Feature / RFC
+description: Propose a new mechanic, format, protocol extension, or workflow improvement
+title: "feat(<scope>): "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation & Scope
+      description: What problem does this solve, and which repository (`pokax`, `pkai`, `.github`) should own it?
+    validations:
+      required: true
+
+  - type: textarea
+    id: design
+    attributes:
+      label: Proposed Design & Trade-offs
+      description: Outline API/schema changes, invariants (e.g. CTS viewer isolation, parity), and known costs.
+    validations:
+      required: true

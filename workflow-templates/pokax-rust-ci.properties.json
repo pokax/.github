@@ -1,0 +1,6 @@
+{
+  "name": "pokax Rust Crate CI",
+  "description": "Standard pokax organization CI for pure-Rust crates (fmt, clippy, tests, docs, standards drift check, PR commitlint).",
+  "iconName": "rust",
+  "categories": ["Rust"]
+}

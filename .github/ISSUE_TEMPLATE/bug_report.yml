@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a battle mechanics discrepancy, protocol issue, or crash
+title: "fix(<scope>): "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem Description
+      description: Clear, factual description of what happened vs. expected behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction (Seed / Command / Minimal Input)
+      description: Include exact command, commit SHA, PRNG seed, or minimal PkAI JSONL / Showdown log.
+      placeholder: |
+        Commit: ...
+        Command: ...
+        Seed / Payload: ...
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Rust version, Python version, and pinned Showdown commit (if applicable).
+      placeholder: "Linux x86_64, rustc 1.97, Python 3.12"
+    validations:
+      required: false
